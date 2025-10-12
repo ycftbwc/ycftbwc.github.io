@@ -3,34 +3,132 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Word Merger</title>
+    <title>Word Merger - Infinite Craft</title>
     <style>
-        body { font-family: Arial, sans-serif; text-align: center; padding: 50px; }
-        input { margin: 10px; padding: 10px; width: 150px; }
-        button { padding: 10px 20px; background: #007bff; color: white; border: none; cursor: pointer; }
-        #result { margin-top: 20px; font-size: 24px; }
+        body { 
+            font-family: 'Arial', sans-serif; 
+            text-align: center; 
+            padding: 20px; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .container {
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+        h1 { margin: 0 0 30px; font-size: 2.5em; }
+        .inputs {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        input { 
+            padding: 15px; 
+            width: 200px; 
+            border: none; 
+            border-radius: 10px; 
+            font-size: 16px;
+            text-align: center;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            placeholder-color: rgba(255,255,255,0.7);
+        }
+        input::placeholder { color: rgba(255,255,255,0.7); }
+        button { 
+            padding: 15px 30px; 
+            background: #ff6b6b; 
+            color: white; 
+            border: none; 
+            border-radius: 10px; 
+            cursor: pointer; 
+            font-size: 18px;
+            transition: background 0.3s;
+        }
+        button:hover { background: #ff5252; }
+        #result { 
+            margin-top: 30px; 
+            font-size: 28px; 
+            min-height: 40px;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: all 0.5s ease;
+        }
+        #result.show { opacity: 1; transform: scale(1); }
+        .examples {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .examples button {
+            padding: 10px 15px;
+            background: rgba(255,255,255,0.2);
+            font-size: 14px;
+        }
+        .examples button:hover { background: rgba(255,255,255,0.3); }
+        .error { color: #ff6b6b; }
     </style>
 </head>
 <body>
-    <h1>Word Merger</h1>
-    <input type="text" id="first" placeholder="First word">
-    <input type="text" id="second" placeholder="Second word">
-    <br>
-    <button onclick="merge()">Merge</button>
-    <div id="result"></div>
+    <div class="container">
+        <h1>🔮 Word Merger</h1>
+        <div class="inputs">
+            <input type="text" id="first" placeholder="First word (e.g., Lava)">
+            <input type="text" id="second" placeholder="Second word (e.g., Smoke)">
+        </div>
+        <button onclick="merge()">🔥 Merge Words</button>
+        <div id="result"></div>
+        <div class="examples">
+            <button onclick="setExample('Cat', 'Batman')">Cat + Batman</button>
+            <button onclick="setExample('Blue', 'Sky')">Blue + Sky</button>
+        </div>
+    </div>
     <script>
-        async function merge() {
-            const first = document.getElementById('first').value;
-            const second = document.getElementById('second').value;
-            if (!first || !second) return;
-            try {
-                const res = await fetch(`https://neal.fun/api/infinite-craft/pair?first=${encodeURIComponent(first)}&second=${encodeURIComponent(second)}`);
-                const data = await res.json();
-                document.getElementById('result').innerHTML = `${first} + ${second} = ${data.result} ${data.emoji}`;
-            } catch (e) {
-                document.getElementById('result').innerHTML = 'Error';
-            }
+        function setExample(first, second) {
+            document.getElementById('first').value = first;
+            document.getElementById('second').value = second;
+            merge();
         }
+
+        async function merge() {
+            const first = document.getElementById('first').value.trim();
+            const second = document.getElementById('second').value.trim();
+            const resultDiv = document.getElementById('result');
+            if (!first || !second) {
+                resultDiv.innerHTML = '<span class="error">Enter both words!</span>';
+                resultDiv.classList.add('show');
+                return;
+            }
+            resultDiv.classList.remove('show');
+            try {
+                const apiUrl = `https://neal.fun/api/infinite-craft/pair?first=${encodeURIComponent(first)}&second=${encodeURIComponent(second)}`;
+                const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(apiUrl)}`;
+                const res = await fetch(proxyUrl);
+                if (!res.ok) throw new Error('API error');
+                const data = await res.json();
+                resultDiv.innerHTML = `${first} + ${second} = ${data.result} ${data.emoji || ''}`;
+                if (data.isNew) resultDiv.innerHTML += ' ✨ New!';
+            } catch (e) {
+                resultDiv.innerHTML = '<span class="error">Merge failed. Try again!</span>';
+                console.error(e);
+            }
+            resultDiv.classList.add('show');
+        }
+        // Enter key support
+        document.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') merge();
+        });
     </script>
 </body>
 </html>
