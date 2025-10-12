@@ -41,7 +41,6 @@
             text-align: center;
             background: rgba(255,255,255,0.2);
             color: white;
-            placeholder-color: rgba(255,255,255,0.7);
         }
         input::placeholder { color: rgba(255,255,255,0.7); }
         button { 
@@ -64,19 +63,6 @@
             transition: all 0.5s ease;
         }
         #result.show { opacity: 1; transform: scale(1); }
-        .examples {
-            margin-top: 20px;
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            justify-content: center;
-        }
-        .examples button {
-            padding: 10px 15px;
-            background: rgba(255,255,255,0.2);
-            font-size: 14px;
-        }
-        .examples button:hover { background: rgba(255,255,255,0.3); }
         .error { color: #ff6b6b; }
     </style>
 </head>
@@ -84,23 +70,13 @@
     <div class="container">
         <h1>🔮 Word Merger</h1>
         <div class="inputs">
-            <input type="text" id="first" placeholder="First word (e.g., Lava)">
-            <input type="text" id="second" placeholder="Second word (e.g., Smoke)">
+            <input type="text" id="first" placeholder="First word">
+            <input type="text" id="second" placeholder="Second word">
         </div>
         <button onclick="merge()">🔥 Merge Words</button>
         <div id="result"></div>
-        <div class="examples">
-            <button onclick="setExample('Cat', 'Batman')">Cat + Batman</button>
-            <button onclick="setExample('Blue', 'Sky')">Blue + Sky</button>
-        </div>
     </div>
     <script>
-        function setExample(first, second) {
-            document.getElementById('first').value = first;
-            document.getElementById('second').value = second;
-            merge();
-        }
-
         async function merge() {
             const first = document.getElementById('first').value.trim();
             const second = document.getElementById('second').value.trim();
@@ -112,9 +88,7 @@
             }
             resultDiv.classList.remove('show');
             try {
-                const apiUrl = `https://neal.fun/api/infinite-craft/pair?first=${encodeURIComponent(first)}&second=${encodeURIComponent(second)}`;
-                const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(apiUrl)}`;
-                const res = await fetch(proxyUrl);
+                const res = await fetch(`https://neal.fun/api/infinite-craft/pair?first=${encodeURIComponent(first)}&second=${encodeURIComponent(second)}`);
                 if (!res.ok) throw new Error('API error');
                 const data = await res.json();
                 resultDiv.innerHTML = `${first} + ${second} = ${data.result} ${data.emoji || ''}`;
@@ -125,7 +99,6 @@
             }
             resultDiv.classList.add('show');
         }
-        // Enter key support
         document.addEventListener('keypress', (e) => {
             if (e.key === 'Enter') merge();
         });
