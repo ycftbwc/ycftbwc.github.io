@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Word Merger</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; padding: 50px; }
+        input { margin: 10px; padding: 10px; width: 150px; }
+        button { padding: 10px 20px; background: #007bff; color: white; border: none; cursor: pointer; }
+        #result { margin-top: 20px; font-size: 24px; }
+    </style>
+</head>
+<body>
+    <h1>Word Merger</h1>
+    <input type="text" id="first" placeholder="First word">
+    <input type="text" id="second" placeholder="Second word">
+    <br>
+    <button onclick="merge()">Merge</button>
+    <div id="result"></div>
+    <script>
+        async function merge() {
+            const first = document.getElementById('first').value;
+            const second = document.getElementById('second').value;
+            if (!first || !second) return;
+            try {
+                const res = await fetch(`https://neal.fun/api/infinite-craft/pair?first=${encodeURIComponent(first)}&second=${encodeURIComponent(second)}`);
+                const data = await res.json();
+                document.getElementById('result').innerHTML = `${first} + ${second} = ${data.result} ${data.emoji}`;
+            } catch (e) {
+                document.getElementById('result').innerHTML = 'Error';
+            }
+        }
+    </script>
+</body>
+</html>
