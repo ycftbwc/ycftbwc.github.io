@@ -77,6 +77,33 @@
         <div id="result"></div>
     </div>
     <script>
+        const proxies = [
+            {url: 'https://cors-anywhere.herokuapp.com/', encode: false},
+            {url: 'https://api.allorigins.win/raw?url=', encode: true},
+            {url: 'https://corsproxy.io/?', encode: true},
+            {url: 'https://thingproxy.freeboard.io/fetch/', encode: false},
+            {url: 'https://yacdn.org/proxy/', encode: false},
+            {url: 'https://proxy.cors.sh/', encode: false},
+            {url: 'https://corsproxy.github.io/', encode: false}
+        ];
+
+        async function fetchWithProxies(targetURL) {
+            for (let proxy of proxies) {
+                let proxyURL = proxy.url + (proxy.encode ? encodeURIComponent(targetURL) : targetURL);
+                try {
+                    const res = await fetch(proxyURL);
+                    if (!res.ok) continue;
+                    const contentType = res.headers.get('content-type');
+                    if (!contentType || !contentType.includes('application/json')) continue;
+                    const data = await res.json();
+                    if (data.result) return data;
+                } catch (e) {
+                    console.error(`Proxy ${proxy.url} failed:`, e);
+                }
+            }
+            throw new Error('All proxies failed');
+        }
+
         async function merge() {
             const first = document.getElementById('first').value.trim();
             const second = document.getElementById('second').value.trim();
@@ -88,9 +115,8 @@
             }
             resultDiv.classList.remove('show');
             try {
-                const res = await fetch(`https://neal.fun/api/infinite-craft/pair?first=${encodeURIComponent(first)}&second=${encodeURIComponent(second)}`);
-                if (!res.ok) throw new Error('API error');
-                const data = await res.json();
+                const targetURL = `https://neal.fun/api/infinite-craft/pair?first=${encodeURIComponent(first)}&second=${encodeURIComponent(second)}`;
+                const data = await fetchWithProxies(targetURL);
                 resultDiv.innerHTML = `${first} + ${second} = ${data.result} ${data.emoji || ''}`;
                 if (data.isNew) resultDiv.innerHTML += ' ✨ New!';
             } catch (e) {
