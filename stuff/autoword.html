@@ -46,6 +46,17 @@
             transition: background 0.3s;
         }
         button:hover { background: #ff5252; }
+        input { 
+            padding: 15px; 
+            width: 200px; 
+            border: none; 
+            border-radius: 10px; 
+            font-size: 16px;
+            text-align: center;
+            background: rgba(255,255,255,0.2);
+            color: white;
+        }
+        input::placeholder { color: rgba(255,255,255,0.7); }
         #status { 
             font-size: 18px; 
             margin-bottom: 20px; 
@@ -93,6 +104,14 @@
             border-radius: 10px;
             padding: 10px;
         }
+        #recipe {
+            margin-top: 20px;
+            text-align: left;
+            background: rgba(0,0,0,0.2);
+            border-radius: 10px;
+            padding: 10px;
+            font-size: 14px;
+        }
     </style>
 </head>
 <body>
@@ -102,10 +121,13 @@
             <button id="toggleBtn" onclick="toggleDiscovery()">Start Auto Discovery</button>
             <button onclick="exportSave()">Export Save</button>
             <button onclick="showImport()">Import Save</button>
+            <input type="text" id="target" placeholder="Target word">
+            <button onclick="findRecipe()">Find Recipe</button>
         </div>
         <div id="status"></div>
         <div id="mynetwork"></div>
         <div id="log"></div>
+        <div id="recipe"></div>
         <div id="saveArea">
             <textarea id="saveText" readonly></textarea>
             <button onclick="copySave()">Copy to Clipboard</button>
@@ -284,6 +306,30 @@
             } catch (e) {
                 alert('Invalid JSON!');
             }
+        }
+
+        function findRecipe() {
+            let target = document.getElementById('target').value.trim();
+            let recipeDiv = document.getElementById('recipe');
+            if (!discovered.has(target)) {
+                recipeDiv.innerHTML = 'Not discovered yet.';
+                return;
+            }
+            let steps = getRecipeSteps(target);
+            recipeDiv.innerHTML = steps.join('<br>');
+        }
+
+        function getRecipeSteps(target) {
+            let steps = [];
+            function buildRecipe(word) {
+                if (!recipes[word]) return;
+                let [p1, p2] = recipes[word];
+                buildRecipe(p1);
+                buildRecipe(p2);
+                steps.push(`${p1} + ${p2} = ${word} ${emojis[word] || ''}`);
+            }
+            buildRecipe(target);
+            return steps;
         }
     </script>
 </body>
