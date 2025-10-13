@@ -78,13 +78,16 @@
     </div>
     <script>
         const proxies = [
-            {url: 'https://cors-anywhere.herokuapp.com/', encode: false},
             {url: 'https://api.allorigins.win/raw?url=', encode: true},
+            {url: 'https://test.cors.workers.dev/?', encode: false},
+            {url: 'https://api.codetabs.com/v1/proxy?quest=', encode: true},
+            {url: 'https://cors-anywhere.herokuapp.com/', encode: false},
             {url: 'https://corsproxy.io/?', encode: true},
             {url: 'https://thingproxy.freeboard.io/fetch/', encode: false},
             {url: 'https://yacdn.org/proxy/', encode: false},
             {url: 'https://proxy.cors.sh/', encode: false},
-            {url: 'https://corsproxy.github.io/', encode: false}
+            {url: 'https://corsproxy.github.io/', encode: false},
+            {url: 'https://api.thebugging.com/cors-proxy?url=', encode: true}
         ];
 
         async function fetchWithProxies(targetURL) {
@@ -93,9 +96,11 @@
                 try {
                     const res = await fetch(proxyURL);
                     if (!res.ok) continue;
+                    const text = await res.text();
+                    if (text.includes('cloudflare')) continue;
                     const contentType = res.headers.get('content-type');
                     if (!contentType || !contentType.includes('application/json')) continue;
-                    const data = await res.json();
+                    const data = JSON.parse(text);
                     if (data.result) return data;
                 } catch (e) {
                     console.error(`Proxy ${proxy.url} failed:`, e);
