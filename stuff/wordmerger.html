@@ -88,7 +88,11 @@
             }
             resultDiv.classList.remove('show');
             try {
-                const res = await fetch(`https://neal.fun/api/infinite-craft/pair?first=${encodeURIComponent(first)}&second=${encodeURIComponent(second)}`);
+                const res = await fetch(`https://neal.fun/api/infinite-craft/pair?first=${encodeURIComponent(first)}&second=${encodeURIComponent(second)}`, {
+                    headers: {
+                        'Referer': 'https://neal.fun/infinite-craft/'
+                    }
+                });
                 if (!res.ok) throw new Error('API error');
                 const data = await res.json();
                 resultDiv.innerHTML = `${first} + ${second} = ${data.result} ${data.emoji || ''}`;
@@ -105,4 +109,3 @@
     </script>
 </body>
 </html>
-
