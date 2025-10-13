@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Chat</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; padding: 0; display: flex; flex-direction: column; height: 100vh; background: #f0f0f0; }
+        #chat { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; }
+        .message { max-width: 80%; margin-bottom: 10px; padding: 10px 15px; border-radius: 20px; line-height: 1.4; }
+        .user { align-self: flex-end; background: #007bff; color: white; }
+        .ai { align-self: flex-start; background: #e0e0e0; color: black; }
+        #input-area { display: flex; padding: 10px; background: white; border-top: 1px solid #ccc; }
+        #input { flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 20px; margin-right: 10px; outline: none; }
+        button { padding: 10px 20px; border: none; background: #007bff; color: white; border-radius: 20px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        .loading { text-align: center; color: #999; }
+    </style>
+</head>
+<body>
+    <div id="chat"></div>
+    <div id="input-area">
+        <input id="input" type="text" placeholder="Type your message...">
+        <button onclick="sendMessage()">Send</button>
+    </div>
+
+    <script>
+        let messages = [];
+
+        function displayMessage(from, text) {
+            const chat = document.getElementById('chat');
+            const div = document.createElement('div');
+            div.className = 'message ' + (from === 'You' ? 'user' : 'ai');
+            div.textContent = text;
+            chat.appendChild(div);
+            chat.scrollTop = chat.scrollHeight;
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('input');
+            const text = input.value.trim();
+            if (!text) return;
+            input.value = '';
+            input.disabled = true;
+            document.querySelector('button').disabled = true;
+
+            messages.push({ from: 'You', text });
+            displayMessage('You', text);
+
+            const loading = document.createElement('div');
+            loading.className = 'loading';
+            loading.textContent = 'AI is thinking...';
+            document.getElementById('chat').appendChild(loading);
+
+            try {
+                const response = await fetch('https://neal.fun/api/not-a-robot/girlfriend', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+                    body: JSON.stringify({ messages })
+                });
+
+                const data = await response.json();
+                const aiText = data.response;
+
+                messages.push({ from: 'AI', text: aiText });
+                displayMessage('AI', aiText);
+            } catch (error) {
+                displayMessage('AI', 'Error: ' + error.message);
+            } finally {
+                document.getElementById('chat').removeChild(loading);
+                input.disabled = false;
+                document.querySelector('button').disabled = false;
+                input.focus();
+            }
+        }
+
+        document.getElementById('input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+    </script>
+</body>
+</html>
