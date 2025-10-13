@@ -88,17 +88,13 @@
             }
             resultDiv.classList.remove('show');
             try {
-                const res = await fetch(`https://neal.fun/api/infinite-craft/pair?first=${encodeURIComponent(first)}&second=${encodeURIComponent(second)}`, {
-                    headers: {
-                        'Referer': 'https://neal.fun/infinite-craft/'
-                    }
-                });
+                const res = await fetch(`https://neal.fun/api/infinite-craft/pair?first=${encodeURIComponent(first)}&second=${encodeURIComponent(second)}`);
                 if (!res.ok) throw new Error('API error');
                 const data = await res.json();
                 resultDiv.innerHTML = `${first} + ${second} = ${data.result} ${data.emoji || ''}`;
                 if (data.isNew) resultDiv.innerHTML += ' ✨ New!';
             } catch (e) {
-                resultDiv.innerHTML = '<span class="error">Merge failed. Please use an CORS bypasser or something!</span>';
+                resultDiv.innerHTML = '<span class="error">Merge failed. Please use an CORS bypasser and referer changer!</span>';
                 console.error(e);
             }
             resultDiv.classList.add('show');
@@ -109,3 +105,4 @@
     </script>
 </body>
 </html>
+
