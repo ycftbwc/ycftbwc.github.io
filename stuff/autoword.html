@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auto Word Discovery - Infinite Craft</title>
+    <script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+    <style>
+        body { 
+            font-family: 'Arial', sans-serif; 
+            text-align: center; 
+            padding: 20px; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .container {
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+            width: 90%;
+        }
+        h1 { margin: 0 0 30px; font-size: 2.5em; }
+        button { 
+            padding: 15px 30px; 
+            background: #ff6b6b; 
+            color: white; 
+            border: none; 
+            border-radius: 10px; 
+            cursor: pointer; 
+            font-size: 18px;
+            transition: background 0.3s;
+        }
+        button:hover { background: #ff5252; }
+        #mynetwork {
+            width: 100%;
+            height: 800px;
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 10px;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔮 Auto Word Discovery</h1>
+        <button onclick="startDiscovery()">Start Auto Discovery</button>
+        <div id="mynetwork"></div>
+    </div>
+    <script>
+        let discovered = new Set(["Water", "Fire", "Wind", "Earth"]);
+        let emojis = {
+            "Water": "💧",
+            "Fire": "🔥",
+            "Wind": "🌬️",
+            "Earth": "🌍"
+        };
+        let nodes = new vis.DataSet();
+        let edges = new vis.DataSet();
+        let queue = [];
+        let tried = new Set();
+        let network;
+
+        function initGraph() {
+            let arr = Array.from(discovered);
+            for (let el of arr) {
+                nodes.add({id: el, label: `${el} ${emojis[el]}`});
+            }
+            for (let i = 0; i < arr.length; i++) {
+                for (let j = i; j < arr.length; j++) {
+                    let pair = [arr[i], arr[j]];
+                    queue.push(pair);
+                }
+            }
+            let container = document.getElementById('mynetwork');
+            let data = {nodes: nodes, edges: edges};
+            let options = {
+                physics: true,
+                nodes: {shape: 'box', font: {color: 'black'}},
+            };
+            network = new vis.Network(container, data, options);
+        }
+
+        document.addEventListener('DOMContentLoaded', initGraph);
+
+        function startDiscovery() {
+            discover();
+        }
+
+        async function discover() {
+            if (queue.length === 0) {
+                console.log("Discovery complete");
+                return;
+            }
+            let pair = queue.shift();
+            let sorted = pair.slice().sort().join(',');
+            if (tried.has(sorted)) {
+                discover();
+                return;
+            }
+            tried.add(sorted);
+            let first = pair[0];
+            let second = pair[1];
+            try {
+                const url = `https://neal.fun/api/infinite-craft/pair?first=${encodeURIComponent(first)}&second=${encodeURIComponent(second)}`;
+                const res = await fetch(url, {
+                    headers: {"Referer": "https://neal.fun/infinite-craft/"}
+                });
+                if (!res.ok) throw new Error('API error');
+                const data = await res.json();
+                let result = data.result;
+                let emoji = data.emoji || '';
+                if (!discovered.has(result)) {
+                    discovered.add(result);
+                    emojis[result] = emoji;
+                    nodes.add({id: result, label: `${result} ${emoji}`});
+                    edges.add({from: first, to: result});
+                    edges.add({from: second, to: result});
+                    for (let ex of discovered) {
+                        if (ex !== result) {
+                            let np = [ex, result].sort();
+                            let ns = np.join(',');
+                            if (!tried.has(ns) && !queue.some(q => q.slice().sort().join(',') === ns)) {
+                                queue.push(np);
+                            }
+                        }
+                    }
+                }
+            } catch (e) {
+                console.error(e);
+            }
+            setTimeout(discover, 500);
+        }
+    </script>
+</body>
+</html>
